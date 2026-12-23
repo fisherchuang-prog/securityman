@@ -3,189 +3,101 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>北捷清車大作戰 - iPhone / Android 通用版</title>
+  <title>北捷清車訓練器 - 3D 完整版（關門稽核版）</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
     html, body {
-      width: 100%;
-      height: 100%;
-      height: 100dvh;
-      overflow: hidden;
-      background: #0a141f;
-      font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      width: 100%; height: 100%; height: 100dvh; overflow: hidden;
+      background: #0a141f; font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
       touch-action: none;
     }
     canvas { display: block; width: 100%; height: 100%; }
 
-    /* 頂部 HUD */
     #hud {
-      position: fixed;
-      top: max(10px, env(safe-area-inset-top));
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      gap: 14px;
-      background: rgba(10, 28, 48, 0.86);
-      border: 2px solid #0070bd;
-      border-radius: 12px;
-      padding: 8px 16px;
-      color: #fff;
-      font-size: 14px;
-      font-weight: bold;
-      z-index: 10;
-      white-space: nowrap;
+      position: fixed; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+      display: flex; gap: 10px; background: rgba(9, 25, 44, 0.92); border: 2px solid #0070bd;
+      border-radius: 12px; padding: 8px 14px; color: #fff; font-size: 12px; font-weight: 700; z-index: 10; white-space: nowrap;
     }
-    .hud-item span { color: #ffd54f; font-size: 16px; }
+    #hud span { color: #ffd54f; font-size: 14px; }
 
     #controls-hint {
-      position: fixed;
-      top: 56px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(0, 0, 0, 0.62);
-      color: #e0f2fe;
-      padding: 5px 14px;
-      border-radius: 999px;
-      font-size: 12px;
-      z-index: 10;
-      white-space: nowrap;
+      position: fixed; top: 54px; left: 50%; transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.65); color: #e0f2fe; padding: 4px 14px; border-radius: 999px;
+      font-size: 12px; z-index: 10; white-space: nowrap;
     }
 
     #toast {
-      position: fixed;
-      top: 86px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(16, 185, 129, 0.94);
-      color: #fff;
-      padding: 7px 18px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: bold;
-      opacity: 0;
-      transition: opacity 0.22s;
-      z-index: 15;
-      pointer-events: none;
-      white-space: nowrap;
+      position: fixed; top: 84px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 118, 110, 0.95); color: #fff; padding: 6px 16px; border-radius: 8px;
+      font-size: 13px; font-weight: 700; opacity: 0; transition: opacity 0.2s; z-index: 15; pointer-events: none; white-space: nowrap;
     }
+    #toast.warn { background: rgba(185, 28, 28, 0.96); }
     #toast.show { opacity: 1; }
 
-    /* 紅白機風格虛擬搖桿 */
     #gamepad {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: max(12px, env(safe-area-inset-bottom));
-      padding: 0 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      z-index: 16;
-      pointer-events: none;
+      position: fixed; left: 0; right: 0; bottom: max(12px, env(safe-area-inset-bottom));
+      padding: 0 16px; display: flex; justify-content: space-between; align-items: flex-end; z-index: 16; pointer-events: none;
     }
-    .pad-shell {
-      pointer-events: auto;
-      background: rgba(226, 232, 240, 0.88);
-      border: 3px solid #991b1b;
-      border-radius: 16px;
-      padding: 10px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
-    }
-    #dpad { position: relative; width: 132px; height: 132px; }
+    .pad-shell { pointer-events: auto; background: rgba(226, 232, 240, 0.9); border: 3px solid #991b1b; border-radius: 16px; padding: 8px; box-shadow: 0 6px 18px rgba(0,0,0,0.45); }
+    #dpad { position: relative; width: 120px; height: 120px; }
     .dpad-btn {
-      position: absolute;
-      width: 44px;
-      height: 44px;
-      background: #18181b;
-      color: #f8fafc;
-      border: 2px solid #3f3f46;
-      border-radius: 8px;
-      font-size: 18px;
-      font-weight: bold;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 0 #09090b;
-      touch-action: none;
+      position: absolute; width: 40px; height: 40px; background: #18181b; color: #f8fafc;
+      border: 2px solid #3f3f46; border-radius: 8px; font-size: 16px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
     }
-    .dpad-btn.active { transform: translateY(3px); box-shadow: 0 1px 0 #09090b; background: #38bdf8; color: #0f172a; }
-    #btn-up    { left: 44px; top: 0; }
-    #btn-down  { left: 44px; bottom: 0; }
-    #btn-left  { left: 0; top: 44px; }
-    #btn-right { right: 0; top: 44px; }
-    #dpad-center { position: absolute; left: 44px; top: 44px; width: 44px; height: 44px; background: #18181b; border-radius: 6px; pointer-events: none; }
+    .dpad-btn.active { background: #38bdf8; color: #0f172a; }
+    #btn-up { left: 40px; top: 0; } #btn-down { left: 40px; bottom: 0; }
+    #btn-left { left: 0; top: 40px; } #btn-right { right: 0; top: 40px; }
+    #dpad-center { position: absolute; left: 40px; top: 40px; width: 40px; height: 40px; background: #18181b; border-radius: 6px; }
 
-    #action-pad { display: flex; gap: 14px; align-items: center; padding: 14px 16px; }
+    #action-pad { display: flex; gap: 12px; padding: 12px 14px; }
     .action-group { display: flex; flex-direction: column; align-items: center; gap: 4px; }
     .fc-btn {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      border: 3px solid #7f1d1d;
-      background: radial-gradient(circle at 32% 28%, #ef4444, #b91c1c 72%);
-      color: #fff;
-      font-size: 13px;
-      font-weight: 900;
-      box-shadow: 0 5px 0 #7f1d1d;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      touch-action: none;
+      width: 60px; height: 60px; border-radius: 50%; border: 3px solid #7f1d1d;
+      background: radial-gradient(circle at 30% 28%, #ef4444, #b91c1c 75%); color: #fff;
+      font-size: 12px; font-weight: 900; box-shadow: 0 4px 0 #7f1d1d;
     }
-    .fc-btn.active { transform: translateY(4px); box-shadow: 0 1px 0 #7f1d1d; filter: brightness(1.22); }
+    .fc-btn.active { transform: translateY(3px); box-shadow: 0 1px 0 #7f1d1d; }
     .fc-label { font-size: 11px; font-weight: 800; color: #991b1b; }
 
-    /* 開始與結算畫面 */
     #overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(7, 17, 29, 0.92);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      z-index: 30;
-      text-align: center;
-      padding: 24px;
+      position: fixed; inset: 0; background: rgba(7, 17, 29, 0.93); color: #fff;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 20px; z-index: 30; text-align: center; overflow-y: auto;
     }
-    #overlay h1 { font-size: 28px; color: #38bdf8; margin-bottom: 12px; }
-    #overlay p { font-size: 15px; line-height: 1.7; max-width: 500px; color: #cbd5e1; margin-bottom: 22px; }
-    #overlay button {
-      background: #0070bd;
-      color: #fff;
-      border: none;
-      padding: 14px 36px;
-      font-size: 18px;
-      font-weight: bold;
-      border-radius: 10px;
-      cursor: pointer;
+    #overlay h1 { font-size: 28px; color: #38bdf8; margin-bottom: 10px; }
+    #overlay p { max-width: 600px; font-size: 14px; line-height: 1.75; color: #cbd5e1; margin-bottom: 12px; }
+    #audit-box {
+      width: 100%; max-width: 600px; background: rgba(127, 29, 29, 0.35);
+      border: 1px solid #ef4444; border-radius: 10px; padding: 10px 14px;
+      margin-bottom: 10px; text-align: left; font-size: 13px; color: #fecaca; display: none;
     }
+    #replay-box {
+      width: 100%; max-width: 600px; max-height: 200px; overflow-y: auto;
+      background: rgba(15, 23, 42, 0.92); border: 1px solid #334155; border-radius: 10px;
+      padding: 10px 14px; margin-bottom: 16px; text-align: left; font-size: 13px; display: none;
+    }
+    .replay-item { padding: 5px 0; border-bottom: 1px dashed #1e293b; color: #fca5a5; }
+    .replay-item:last-child { border-bottom: none; }
+    #start-btn { background: #0070bd; color: #fff; border: none; border-radius: 10px; padding: 13px 32px; font-size: 17px; font-weight: 700; cursor: pointer; }
 
     @media (max-width: 640px) {
       #controls-hint { display: none; }
-      #dpad { width: 114px; height: 114px; }
-      .dpad-btn { width: 38px; height: 38px; font-size: 16px; }
-      #dpad-center { left: 38px; top: 38px; width: 38px; height: 38px; }
-      #btn-up { left: 38px; } #btn-down { left: 38px; }
-      #btn-left { top: 38px; } #btn-right { top: 38px; }
-      .fc-btn { width: 58px; height: 58px; font-size: 12px; }
+      #hud { gap: 8px; padding: 6px 10px; font-size: 11px; }
+      #hud span { font-size: 12px; }
     }
   </style>
 </head>
 <body>
-
   <div id="hud">
-    <div class="hud-item">車廂：<span id="car-num">第 6 節</span></div>
-    <div class="hud-item">已喚醒：<span id="woken-count">0</span></div>
-    <div class="hud-item">鳴笛：<span id="whistle-count">0</span></div>
+    <div>車廂：<span id="hud-car">第 6 節</span></div>
+    <div>已清出：<span id="hud-cleared">0</span>/<span id="hud-total">0</span></div>
+    <div>照明：<span id="hud-light">100%</span></div>
+    <div>車門：<span id="hud-door">左開右關</span></div>
+    <div>違規：<span id="hud-violation">0</span></div>
   </div>
-
-  <div id="controls-hint">
-    WASD / 方向鍵 移動 ｜ Q 往左鳴笛 ｜ E / Space 往右鳴笛
-  </div>
-
-  <div id="toast">已叫醒滯留旅客！</div>
+  <div id="controls-hint">WASD / 方向鍵 移動（關門前勿前進）｜ Q 左大笛 ｜ E / Space 右大笛</div>
+  <div id="toast"></div>
 
   <div id="gamepad">
     <div class="pad-shell">
@@ -197,56 +109,55 @@
         <button type="button" class="dpad-btn" id="btn-down" data-dir="down">▼</button>
       </div>
     </div>
-
     <div class="pad-shell" id="action-pad">
       <div class="action-group">
-        <button type="button" class="fc-btn" id="btn-whistle-left">◀ 笛</button>
-        <span class="fc-label">B 左鳴笛</span>
+        <button type="button" class="fc-btn" id="btn-left-whistle">◀ 笛</button>
+        <span class="fc-label">B 左大笛</span>
       </div>
       <div class="action-group">
-        <button type="button" class="fc-btn" id="btn-whistle-right">笛 ▶</button>
-        <span class="fc-label">A 右鳴笛</span>
+        <button type="button" class="fc-btn" id="btn-right-whistle">笛 ▶</button>
+        <span class="fc-label">A 右大笛</span>
       </div>
     </div>
   </div>
 
   <div id="overlay">
-    <h1>🚇 台北捷運清車巡邏</h1>
+    <h1>🚇 台北捷運清車訓練器</h1>
     <p>
-      末班車進站了！你穿著 <b>捷運保全</b> 裝備，從 <b>第 6 節</b> 巡邏到 <b>第 1 節駕駛室門前</b>。<br/>
-      左下十字鍵移動；右側紅白機雙鍵：<b>B（左）往左鳴笛</b>、<b>A（右）往右鳴笛</b>，喚醒車廂內隨機 1～10 位滯留旅客！
+      開局時<b>左側車門開啟、右側關閉</b>；<b>3 秒後</b>照明降為 <b>33%</b>，再過 <b>2 秒（第 5 秒）</b>全車門關閉。<br/>
+      請於<b>車門關閉後</b>再往前移動；叫醒的旅客會往<b>第 1 節車頭</b>跑並自行離開，結算含<b>違規提醒</b>與<b>漏網回放</b>。
     </p>
-    <button id="start-btn" type="button">開始巡邏任務</button>
+    <div id="audit-box"></div>
+    <div id="replay-box"></div>
+    <button id="start-btn" type="button">開始清車演練</button>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-
   <script>
     (function () {
       if (typeof THREE === 'undefined') {
         document.querySelector('#overlay p').innerHTML =
-          '⚠️ 3D 引擎載入失敗，請確認已連線網路並用瀏覽器開啟此檔案。';
+          '⚠️ 無法載入 Three.js 元件，請確認網路連線或改用支援外部腳本的瀏覽器開啟。';
         return;
       }
 
-      const CAR_COUNT = 6;
-      const CAR_LENGTH = 18;
-      const CAR_WIDTH = 4.6;
-      const CAR_HEIGHT = 3.2;
-      const TOTAL_LENGTH = CAR_COUNT * CAR_LENGTH;
-      const WHISTLE_RANGE = 4.2;
+      const CAR_COUNT = 6, CAR_LENGTH = 18, CAR_WIDTH = 4.6, CAR_HEIGHT = 3.2;
+      const TOTAL_LENGTH = CAR_COUNT * CAR_LENGTH, WHISTLE_RANGE = 4.6;
+      const HEAD_Z = 1.35;
 
-      let gameActive = false;
-      let wokenCount = 0;
-      let whistleCount = 0;
-      let totalPassengers = 0;
-      let whistleCooldown = 0;
-      let batonSwingTimer = 0;
-      let batonSwingDir = 0;
-      let walkCycle = 0;
+      let gameActive = false, whistleCount = 0, whistleCooldown = 0;
+      let batonSwingTimer = 0, batonSwingDir = 0, walkCycle = 0, ringScale = 0;
+      let elapsedGameTime = 0, dimApplied = false, doorsClosed = false, softWhistleTimer = 0;
+      let violationCount = 0, violationCooldown = 0;
       let audioCtx = null;
 
       const padDirs = { up: false, down: false, left: false, right: false };
+      const keys = {};
+      const spawnSpots = [];
+      let passengers = [];
+      const dimmableLightStrips = [];
+      const carPointLights = [];
+      const leftDoorPanels = []; // 開局開啟，第 5 秒滑動關閉
 
       function unlockAudio() {
         try {
@@ -257,42 +168,105 @@
         } catch (e) {}
       }
 
+      function playWhistleSound(dir) {
+        try {
+          unlockAudio();
+          if (!audioCtx) return;
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator(), osc2 = audioCtx.createOscillator(), gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(dir < 0 ? 2560 : 2720, now);
+          osc.frequency.exponentialRampToValueAtTime(2440, now + 0.28);
+          osc2.type = 'sine';
+          osc2.frequency.setValueAtTime(2740, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.18, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          osc.connect(gain); osc2.connect(gain);
+          if (audioCtx.createStereoPanner) {
+            const panner = audioCtx.createStereoPanner();
+            panner.pan.setValueAtTime(dir * 0.75, now);
+            gain.connect(panner); panner.connect(audioCtx.destination);
+          } else {
+            gain.connect(audioCtx.destination);
+          }
+          osc.start(now); osc2.start(now);
+          osc.stop(now + 0.34); osc2.stop(now + 0.34);
+        } catch (e) {}
+      }
+
+      function playSoftWhistle() {
+        try {
+          if (!audioCtx || audioCtx.state !== 'running') return;
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(2350, now);
+          osc.frequency.exponentialRampToValueAtTime(2220, now + 0.14);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.045, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.18);
+        } catch (e) {}
+      }
+
+      function showToast(msg, isWarn) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.toggle('warn', !!isWarn);
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 1600);
+      }
+
+      function setLightingMode(isDim) {
+        dimApplied = isDim;
+        document.getElementById('hud-light').textContent = isDim ? '33%' : '100%';
+        hemiLight.intensity = isDim ? 0.42 : 1.0;
+        scene.background.setHex(isDim ? 0x9aa6b5 : 0xdde4ec);
+        scene.fog.color.setHex(isDim ? 0x9aa6b5 : 0xdde4ec);
+        carPointLights.forEach(l => { l.intensity = isDim ? 0.32 : 0.85; });
+        dimmableLightStrips.forEach(item => {
+          item.mesh.material.color.setHex((!isDim || item.keepOn) ? 0xffffff : 0x334155);
+        });
+      }
+
+      function resetDoorsState() {
+        doorsClosed = false;
+        document.getElementById('hud-door').textContent = '左開右關';
+        // 開局左側車門開啟（兩扇門葉往兩側縮開）
+        leftDoorPanels.forEach(panel => {
+          panel.mesh.position.z = panel.openZ;
+        });
+      }
+
       function createWaitZoneTexture(side) {
-        const c = document.createElement('canvas');
-        c.width = 512; c.height = 192;
+        const c = document.createElement('canvas'); c.width = 512; c.height = 192;
         const ctx = c.getContext('2d');
-        ctx.fillStyle = '#e7cf68';
-        ctx.fillRect(0, 0, c.width, c.height);
-        ctx.save();
-        ctx.translate(c.width / 2, c.height / 2);
+        ctx.fillStyle = '#e7cf68'; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.save(); ctx.translate(c.width / 2, c.height / 2);
         ctx.rotate(side === -1 ? -Math.PI / 2 : Math.PI / 2);
-        ctx.fillStyle = '#1f2937';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#1f2937'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.font = 'bold 42px "PingFang TC", "Microsoft JhengHei", sans-serif';
         ctx.fillText('下車等候區', 0, -18);
         ctx.font = 'bold 18px Arial, sans-serif';
         ctx.fillText('Alighting Riders Wait Here', 0, 22);
         ctx.restore();
-        return new THREE.CanvasTexture(c);
+        const tex = new THREE.CanvasTexture(c);
+        tex.anisotropy = 4;
+        return tex;
       }
 
       function createSecurityBackTexture() {
-        const c = document.createElement('canvas');
-        c.width = 256; c.height = 256;
+        const c = document.createElement('canvas'); c.width = 256; c.height = 256;
         const ctx = c.getContext('2d');
-        ctx.fillStyle = '#111317';
-        ctx.fillRect(0, 0, 256, 256);
-        ctx.strokeStyle = '#262a33';
-        ctx.lineWidth = 6;
-        ctx.strokeRect(18, 22, 220, 210);
-        ctx.fillStyle = '#1b1f26';
-        ctx.fillRect(26, 155, 204, 18);
-        ctx.fillRect(26, 190, 204, 18);
+        ctx.fillStyle = '#111317'; ctx.fillRect(0, 0, 256, 256);
+        ctx.strokeStyle = '#262a33'; ctx.lineWidth = 6; ctx.strokeRect(18, 22, 220, 210);
+        ctx.fillStyle = '#1b1f26'; ctx.fillRect(26, 155, 204, 18); ctx.fillRect(26, 190, 204, 18);
         ctx.fillStyle = '#facc15';
         ctx.font = 'bold 44px "PingFang TC", "Microsoft JhengHei", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText('捷運保全', 128, 88);
         return new THREE.CanvasTexture(c);
       }
@@ -307,7 +281,8 @@
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       document.body.appendChild(renderer.domElement);
 
-      scene.add(new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.0));
+      const hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.0);
+      scene.add(hemiLight);
 
       const floorMat = new THREE.MeshStandardMaterial({ color: 0xeae8de, roughness: 0.25 });
       const wallMat = new THREE.MeshStandardMaterial({ color: 0xe6e4da, roughness: 0.45 });
@@ -316,6 +291,7 @@
       const seatPriorityMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.25 });
       const screenMat = new THREE.MeshStandardMaterial({ color: 0xdbeafe, transparent: true, opacity: 0.36, roughness: 0.1 });
       const doorMetalMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, metalness: 0.6, roughness: 0.35 });
+      const doorOpeningMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 });
       const windowGlassMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.15 });
       const poleMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.8, roughness: 0.25 });
       const strapMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
@@ -323,66 +299,79 @@
 
       const waitTexLeft = createWaitZoneTexture(-1);
       const waitTexRight = createWaitZoneTexture(1);
-      const spawnSpots = [];
 
       function buildTrain() {
         for (let i = 0; i < CAR_COUNT; i++) {
+          const carNo = CAR_COUNT - i;
           const carCenterZ = (CAR_COUNT - 1 - i) * CAR_LENGTH + CAR_LENGTH / 2;
           const carGroup = new THREE.Group();
           carGroup.position.set(0, 0, carCenterZ);
 
           const floor = new THREE.Mesh(new THREE.BoxGeometry(CAR_WIDTH, 0.2, CAR_LENGTH), floorMat);
-          floor.position.y = -0.1;
-          carGroup.add(floor);
+          floor.position.y = -0.1; carGroup.add(floor);
 
           const ceiling = new THREE.Mesh(new THREE.BoxGeometry(CAR_WIDTH, 0.2, CAR_LENGTH), ceilingMat);
-          ceiling.position.y = CAR_HEIGHT + 0.1;
-          carGroup.add(ceiling);
+          ceiling.position.y = CAR_HEIGHT + 0.1; carGroup.add(ceiling);
 
           [-1.25, 1.25].forEach(lx => {
-            const strip = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.05, CAR_LENGTH - 1.2), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-            strip.position.set(lx, CAR_HEIGHT - 0.03, 0);
-            carGroup.add(strip);
+            [-5.6, 0, 5.6].forEach((lz, idx) => {
+              const strip = new THREE.Mesh(
+                new THREE.BoxGeometry(0.26, 0.05, 4.8),
+                new THREE.MeshBasicMaterial({ color: 0xffffff })
+              );
+              strip.position.set(lx, CAR_HEIGHT - 0.03, lz);
+              carGroup.add(strip);
+              dimmableLightStrips.push({ mesh: strip, keepOn: idx === 1 });
+            });
           });
 
           const ptLight = new THREE.PointLight(0xffffff, 0.85, 22);
           ptLight.position.set(0, CAR_HEIGHT - 0.45, 0);
           carGroup.add(ptLight);
+          carPointLights.push(ptLight);
 
           [-1, 1].forEach(side => {
             const wall = new THREE.Mesh(new THREE.BoxGeometry(0.18, CAR_HEIGHT, CAR_LENGTH), wallMat);
-            wall.position.set(side * (CAR_WIDTH / 2), CAR_HEIGHT / 2, 0);
-            carGroup.add(wall);
+            wall.position.set(side * (CAR_WIDTH / 2), CAR_HEIGHT / 2, 0); carGroup.add(wall);
 
             const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, CAR_LENGTH - 1.2, 8), poleMat);
-            rail.rotation.x = Math.PI / 2;
-            rail.position.set(side * 0.92, 2.38, 0);
-            carGroup.add(rail);
+            rail.rotation.x = Math.PI / 2; rail.position.set(side * 0.92, 2.38, 0); carGroup.add(rail);
 
             for (let rz = -7.5; rz <= 7.5; rz += 1.25) {
               const stem = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.18, 0.04), strapMat);
-              stem.position.set(side * 0.92, 2.26, rz);
-              carGroup.add(stem);
+              stem.position.set(side * 0.92, 2.26, rz); carGroup.add(stem);
               const ring = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.015, 6, 12), strapMat);
-              ring.position.set(side * 0.92, 2.12, rz);
-              ring.rotation.y = Math.PI / 2;
-              carGroup.add(ring);
+              ring.position.set(side * 0.92, 2.12, rz); ring.rotation.y = Math.PI / 2; carGroup.add(ring);
             }
 
             [-4.6, 4.6].forEach(dz => {
-              const door = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.15, 1.7), doorMetalMat);
-              door.position.set(side * (CAR_WIDTH / 2 - 0.02), 1.08, dz);
-              carGroup.add(door);
+              // 門洞底板（左側開門時顯示深色門框）
+              const recess = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.15, 1.72), doorOpeningMat);
+              recess.position.set(side * (CAR_WIDTH / 2 + 0.02), 1.08, dz);
+              carGroup.add(recess);
 
-              [-0.42, 0.42].forEach(wz => {
-                const dWin = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.85, 0.56), windowGlassMat);
-                dWin.position.set(side * (CAR_WIDTH / 2 - 0.02), 1.48, dz + wz);
-                carGroup.add(dWin);
-              });
+              if (side === -1) {
+                // 左側雙扇門（開局開啟，第 5 秒關閉）
+                [-0.42, 0.42].forEach(offset => {
+                  const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.15, 0.84), doorMetalMat);
+                  const closedZ = dz + offset;
+                  const openZ = dz + offset * 2.05;
+                  leaf.position.set(side * (CAR_WIDTH / 2 - 0.02), 1.08, openZ);
+                  carGroup.add(leaf);
+                  leftDoorPanels.push({ mesh: leaf, openZ, closedZ });
+                });
+              } else {
+                // 右側車門維持關閉
+                const door = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.15, 1.7), doorMetalMat);
+                door.position.set(side * (CAR_WIDTH / 2 - 0.02), 1.08, dz); carGroup.add(door);
+                [-0.42, 0.42].forEach(wz => {
+                  const dWin = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.85, 0.56), windowGlassMat);
+                  dWin.position.set(side * (CAR_WIDTH / 2 - 0.02), 1.48, dz + wz); carGroup.add(dWin);
+                });
+              }
 
               const doorPole = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 2.4, 8), poleMat);
-              doorPole.position.set(side * (CAR_WIDTH / 2 - 0.35), 1.2, dz + 0.95);
-              carGroup.add(doorPole);
+              doorPole.position.set(side * (CAR_WIDTH / 2 - 0.35), 1.2, dz + 0.95); carGroup.add(doorPole);
 
               const waitZone = new THREE.Mesh(
                 new THREE.PlaneGeometry(0.75, 1.95),
@@ -395,340 +384,317 @@
 
             [-7.4, -1.6, 1.6, 7.4].forEach(wz => {
               const win = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.95, 1.5), windowGlassMat);
-              win.position.set(side * (CAR_WIDTH / 2 - 0.01), 1.62, wz);
-              carGroup.add(win);
+              win.position.set(side * (CAR_WIDTH / 2 - 0.01), 1.62, wz); carGroup.add(win);
             });
 
-            const seatDefs = [
-              { z: -7.1, len: 2.0, mat: side === 1 ? seatPriorityMat : seatLightBlueMat, isCorner: true },
-              { z: 0,    len: 5.4, mat: seatLightBlueMat, isCorner: false },
-              { z: 7.1,  len: 2.0, mat: side === -1 ? seatPriorityMat : seatLightBlueMat, isCorner: true }
-            ];
-
-            seatDefs.forEach(seg => {
+            [
+              { z: -7.1, len: 2.0, mat: side === 1 ? seatPriorityMat : seatLightBlueMat, area: '連接處屏風死角', nearScreen: true },
+              { z: 0,    len: 5.4, mat: seatLightBlueMat, area: '中央縱向座', nearScreen: false },
+              { z: 7.1,  len: 2.0, mat: side === -1 ? seatPriorityMat : seatLightBlueMat, area: '屏風旁座椅', nearScreen: true }
+            ].forEach(seg => {
               const base = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.25, seg.len - 0.1), new THREE.MeshStandardMaterial({ color: 0xc2b9a7 }));
-              base.position.set(side * (CAR_WIDTH / 2 - 0.36), 0.125, seg.z);
-              carGroup.add(base);
+              base.position.set(side * (CAR_WIDTH / 2 - 0.36), 0.125, seg.z); carGroup.add(base);
 
               const bench = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.18, seg.len), seg.mat);
-              bench.position.set(side * (CAR_WIDTH / 2 - 0.42), 0.36, seg.z);
-              carGroup.add(bench);
+              bench.position.set(side * (CAR_WIDTH / 2 - 0.42), 0.36, seg.z); carGroup.add(bench);
 
               const back = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.56, seg.len), seg.mat);
-              back.position.set(side * (CAR_WIDTH / 2 - 0.15), 0.72, seg.z);
-              carGroup.add(back);
+              back.position.set(side * (CAR_WIDTH / 2 - 0.15), 0.72, seg.z); carGroup.add(back);
 
               spawnSpots.push({
+                carNo, side, area: seg.area, nearScreen: seg.nearScreen,
                 x: side * (CAR_WIDTH / 2 - 0.55),
-                z: carCenterZ + seg.z + (seg.isCorner ? (seg.z < 0 ? -0.35 : 0.35) : 0),
-                side,
-                nearScreen: seg.isCorner
+                z: carCenterZ + seg.z + (seg.nearScreen ? (seg.z < 0 ? -0.35 : 0.35) : 0)
               });
             });
 
             [-5.85, 5.85].forEach(sz => {
               const screen = new THREE.Mesh(new THREE.BoxGeometry(0.88, 1.85, 0.05), screenMat);
-              screen.position.set(side * (CAR_WIDTH / 2 - 0.52), 1.12, sz);
-              carGroup.add(screen);
+              screen.position.set(side * (CAR_WIDTH / 2 - 0.52), 1.12, sz); carGroup.add(screen);
 
               const frame = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.35, 8), poleMat);
-              frame.position.set(side * (CAR_WIDTH / 2 - 0.96), 1.18, sz);
-              carGroup.add(frame);
+              frame.position.set(side * (CAR_WIDTH / 2 - 0.96), 1.18, sz); carGroup.add(frame);
             });
 
             [-2.4, 2.4].forEach(pz => {
               const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, CAR_HEIGHT, 8), poleMat);
-              pole.position.set(side * 0.92, CAR_HEIGHT / 2, pz);
-              carGroup.add(pole);
+              pole.position.set(side * 0.92, CAR_HEIGHT / 2, pz); carGroup.add(pole);
             });
           });
 
           if (i < CAR_COUNT - 1) {
             const jointZ = -CAR_LENGTH / 2;
             const leftPillar = new THREE.Mesh(new THREE.BoxGeometry(0.95, CAR_HEIGHT, 0.48), jointMat);
-            leftPillar.position.set(-(CAR_WIDTH / 2 - 0.47), CAR_HEIGHT / 2, jointZ);
-            carGroup.add(leftPillar);
+            leftPillar.position.set(-(CAR_WIDTH / 2 - 0.47), CAR_HEIGHT / 2, jointZ); carGroup.add(leftPillar);
             const rightPillar = new THREE.Mesh(new THREE.BoxGeometry(0.95, CAR_HEIGHT, 0.48), jointMat);
-            rightPillar.position.set(CAR_WIDTH / 2 - 0.47, CAR_HEIGHT / 2, jointZ);
-            carGroup.add(rightPillar);
+            rightPillar.position.set(CAR_WIDTH / 2 - 0.47, CAR_HEIGHT / 2, jointZ); carGroup.add(rightPillar);
             const topBeam = new THREE.Mesh(new THREE.BoxGeometry(CAR_WIDTH, 0.48, 0.48), jointMat);
-            topBeam.position.set(0, CAR_HEIGHT - 0.24, jointZ);
-            carGroup.add(topBeam);
+            topBeam.position.set(0, CAR_HEIGHT - 0.24, jointZ); carGroup.add(topBeam);
           }
 
           scene.add(carGroup);
         }
 
         const endWall = new THREE.Mesh(new THREE.BoxGeometry(CAR_WIDTH, CAR_HEIGHT, 0.3), new THREE.MeshStandardMaterial({ color: 0x334155 }));
-        endWall.position.set(0, CAR_HEIGHT / 2, 0.15);
-        scene.add(endWall);
+        endWall.position.set(0, CAR_HEIGHT / 2, 0.15); scene.add(endWall);
 
         const exitSign = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.45, 0.1), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
-        exitSign.position.set(0, 2.35, 0.32);
-        scene.add(exitSign);
+        exitSign.position.set(0, 2.35, 0.32); scene.add(exitSign);
       }
       buildTrain();
 
-      // 主角（捷運保全）
+      // 捷運保全背影
       const player = new THREE.Group();
       const blackUniformMat = new THREE.MeshStandardMaterial({ color: 0x111317, roughness: 0.75 });
       const skinMat = new THREE.MeshStandardMaterial({ color: 0xe6b48a });
       const backVestMat = new THREE.MeshStandardMaterial({ map: createSecurityBackTexture(), roughness: 0.65 });
 
       const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.78, 0.22), blackUniformMat);
-      leftLeg.position.set(-0.14, 0.39, 0);
-      player.add(leftLeg);
-
+      leftLeg.position.set(-0.14, 0.39, 0); player.add(leftLeg);
       const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.78, 0.22), blackUniformMat);
-      rightLeg.position.set(0.14, 0.39, 0);
-      player.add(rightLeg);
+      rightLeg.position.set(0.14, 0.39, 0); player.add(rightLeg);
 
       const torso = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.66, 0.32), [
         blackUniformMat, blackUniformMat, blackUniformMat, blackUniformMat, backVestMat, blackUniformMat
       ]);
-      torso.position.set(0, 1.11, 0);
-      player.add(torso);
+      torso.position.set(0, 1.11, 0); player.add(torso);
 
       const head = new THREE.Mesh(new THREE.SphereGeometry(0.175, 16, 16), skinMat);
-      head.position.set(0, 1.60, 0);
-      player.add(head);
-
+      head.position.set(0, 1.60, 0); player.add(head);
       const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.185, 0.12, 16), blackUniformMat);
-      cap.position.set(0, 1.71, 0);
-      player.add(cap);
-
+      cap.position.set(0, 1.71, 0); player.add(cap);
       const brim = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.03, 0.16), blackUniformMat);
-      brim.position.set(0, 1.67, -0.18);
-      player.add(brim);
+      brim.position.set(0, 1.67, -0.18); player.add(brim);
 
-      const leftArm = new THREE.Group();
-      leftArm.position.set(-0.36, 1.38, 0);
-      const ls = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.26, 0.15), blackUniformMat);
-      ls.position.set(0, -0.1, 0);
-      leftArm.add(ls);
-      const lf = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.32, 0.11), skinMat);
-      lf.position.set(0, -0.34, 0);
-      leftArm.add(lf);
+      const leftArm = new THREE.Group(); leftArm.position.set(-0.36, 1.38, 0);
+      const ls = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.26, 0.15), blackUniformMat); ls.position.set(0, -0.1, 0); leftArm.add(ls);
+      const lf = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.32, 0.11), skinMat); lf.position.set(0, -0.34, 0); leftArm.add(lf);
       player.add(leftArm);
 
-      const batonPivot = new THREE.Group();
-      batonPivot.position.set(0.36, 1.38, 0);
-      const rs = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.26, 0.15), blackUniformMat);
-      rs.position.set(0, -0.1, 0);
-      batonPivot.add(rs);
-      const rf = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.32, 0.11), skinMat);
-      rf.position.set(0, -0.34, 0);
-      batonPivot.add(rf);
+      const batonPivot = new THREE.Group(); batonPivot.position.set(0.36, 1.38, 0);
+      const rs = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.26, 0.15), blackUniformMat); rs.position.set(0, -0.1, 0); batonPivot.add(rs);
+      const rf = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.32, 0.11), skinMat); rf.position.set(0, -0.34, 0); batonPivot.add(rf);
 
       const batonMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x7f1d1d, emissiveIntensity: 0.7 });
       const baton = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.65, 10), batonMat);
-      baton.rotation.x = Math.PI / 2.2;
-      baton.position.set(0, -0.42, -0.32);
-      batonPivot.add(baton);
+      baton.rotation.x = Math.PI / 2.2; baton.position.set(0, -0.42, -0.32); batonPivot.add(baton);
       player.add(batonPivot);
 
       player.position.set(0, 0, TOTAL_LENGTH - 3.0);
       scene.add(player);
 
+      // 鳴笛光波圈
       const ringMat = new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide, transparent: true, opacity: 0 });
       const whistleRing = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.45, 32), ringMat);
-      whistleRing.rotation.x = -Math.PI / 2;
-      whistleRing.position.y = 0.05;
-      scene.add(whistleRing);
-      let ringScale = 0;
+      whistleRing.rotation.x = -Math.PI / 2; whistleRing.position.y = 0.05; scene.add(whistleRing);
 
-      const passengers = [];
-      const shirtColors = [0xe11d48, 0x059669, 0xd97706, 0x7c3aed, 0x475569, 0x0284c7];
+      // 含手腳的旅客模型 + 睡覺標記球
+      function createPassengerMesh(colorHex, side) {
+        const g = new THREE.Group();
+        const shirt = new THREE.MeshStandardMaterial({ color: colorHex });
+        const pants = new THREE.MeshStandardMaterial({ color: 0x1e293b });
+        const lLeg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.5, 0.14), pants); lLeg.position.set(-0.11, 0.25, 0);
+        const rLeg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.5, 0.14), pants); rLeg.position.set(0.11, 0.25, 0);
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.55, 0.30), shirt); body.position.set(0, 0.76, 0);
+        const lArm = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.4, 0.1), shirt); lArm.position.set(-0.27, 0.80, 0);
+        const rArm = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.4, 0.1), shirt); rArm.position.set(0.27, 0.80, 0);
+        const pHead = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 12), skinMat); pHead.position.set(-side * 0.05, 1.18, 0.06);
+        const zzz = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 8), new THREE.MeshBasicMaterial({ color: 0x0284c7 }));
+        zzz.position.set(0, 1.5, 0);
+        g.add(lLeg, rLeg, body, lArm, rArm, pHead, zzz);
+        return { g, lLeg, rLeg, lArm, rArm, pHead, zzz };
+      }
 
+      const palette = [0xe11d48, 0x059669, 0xd97706, 0x7c3aed, 0x475569, 0x0284c7];
       function spawnPassengers() {
-        passengers.forEach(p => scene.remove(p.group));
-        passengers.length = 0;
-
+        passengers.forEach(p => scene.remove(p.mesh.g));
+        passengers = [];
         const shuffled = spawnSpots.slice().sort((a, b) => ((b.nearScreen ? 0.35 : 0) + Math.random()) - ((a.nearScreen ? 0.35 : 0) + Math.random()));
-        totalPassengers = Math.floor(Math.random() * 10) + 1;
-        shuffled.slice(0, totalPassengers).forEach(spot => {
-          const pGroup = new THREE.Group();
-          const body = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.55, 0.32), new THREE.MeshStandardMaterial({ color: shirtColors[Math.floor(Math.random() * shirtColors.length)] }));
-          body.position.set(0, 0.72, 0);
-          pGroup.add(body);
-          const pHead = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 12), skinMat);
-          pHead.position.set(-spot.side * 0.06, 1.08, 0.06);
-          pGroup.add(pHead);
-          const zzz = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 8), new THREE.MeshBasicMaterial({ color: 0x0284c7 }));
-          zzz.position.set(0, 1.42, 0);
-          pGroup.add(zzz);
-          pGroup.position.set(spot.x, 0, spot.z);
-          scene.add(pGroup);
-          passengers.push({ group: pGroup, head: pHead, zzz, woken: false, leaveTimer: 0 });
+        const count = Math.floor(Math.random() * 10) + 1;
+        passengers = shuffled.slice(0, count).map((sp, i) => {
+          const mesh = createPassengerMesh(palette[i % palette.length], sp.side);
+          mesh.g.position.set(sp.x, 0, sp.z);
+          scene.add(mesh.g);
+          return { ...sp, mesh, needed: Math.random() < 0.45 ? 2 : 1, heard: 0, state: 'sleeping', t: 0 };
         });
+        updateHud();
       }
 
-      function playWhistleSound(dir) {
-        try {
-          unlockAudio();
-          if (!audioCtx) return;
-          const now = audioCtx.currentTime;
-          const osc = audioCtx.createOscillator();
-          const osc2 = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(dir < 0 ? 2560 : 2720, now);
-          osc.frequency.exponentialRampToValueAtTime(2440, now + 0.28);
-          osc2.type = 'sine';
-          osc2.frequency.setValueAtTime(2740, now);
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.linearRampToValueAtTime(0.18, now + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
-          osc.connect(gain); osc2.connect(gain);
-          if (audioCtx.createStereoPanner) {
-            const panner = audioCtx.createStereoPanner();
-            panner.pan.setValueAtTime(dir * 0.75, now);
-            gain.connect(panner);
-            panner.connect(audioCtx.destination);
-          } else {
-            gain.connect(audioCtx.destination);
-          }
-          osc.start(now); osc2.start(now);
-          osc.stop(now + 0.34); osc2.stop(now + 0.34);
-        } catch (e) {}
-      }
-
-      function showToast(msg) {
-        const el = document.getElementById('toast');
-        el.textContent = msg;
-        el.classList.add('show');
-        clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.remove('show'), 1400);
+      function updateHud() {
+        const carNo = Math.min(CAR_COUNT, Math.max(1, Math.floor(player.position.z / CAR_LENGTH) + 1));
+        const cleared = passengers.filter(p => p.state === 'exited').length;
+        document.getElementById('hud-car').textContent = `第 ${carNo} 節`;
+        document.getElementById('hud-cleared').textContent = cleared;
+        document.getElementById('hud-total').textContent = passengers.length;
+        document.getElementById('hud-violation').textContent = violationCount;
       }
 
       function triggerWhistle(dir) {
         if (!gameActive || whistleCooldown > 0) return;
-        whistleCooldown = 0.38;
-        batonSwingTimer = 0.32;
-        batonSwingDir = dir;
-        whistleCount++;
-        document.getElementById('whistle-count').textContent = whistleCount;
-
+        whistleCooldown = 0.35; batonSwingTimer = 0.32; batonSwingDir = dir; whistleCount++;
         playWhistleSound(dir);
-        batonMat.emissive.setHex(0xff0000);
-        batonMat.emissiveIntensity = 3.4;
+        batonMat.emissive.setHex(0xff0000); batonMat.emissiveIntensity = 3.4;
 
         whistleRing.position.set(player.position.x + dir * 0.9, 0.06, player.position.z);
-        ringScale = 0.5;
-        ringMat.opacity = 0.92;
+        ringScale = 0.5; ringMat.opacity = 0.92;
 
-        let newlyWoken = 0;
+        let walked = 0, faked = 0;
         passengers.forEach(p => {
-          if (p.woken) return;
-          const dx = p.group.position.x - player.position.x;
-          const dz = p.group.position.z - player.position.z;
-          const dist = Math.hypot(dx, dz);
-          const matchesSide = dir < 0 ? dx <= 0.65 : dx >= -0.65;
-          if (dist <= WHISTLE_RANGE && matchesSide) {
-            p.woken = true;
-            p.zzz.material.color.setHex(0x22c55e);
-            p.head.position.y = 1.25;
-            p.group.position.y = 0.25;
-            wokenCount++;
-            newlyWoken++;
+          if (p.state !== 'sleeping') return;
+          const dx = p.mesh.g.position.x - player.position.x;
+          const dz = p.mesh.g.position.z - player.position.z;
+          const sideOk = dir < 0 ? dx <= 0.8 : dx >= -0.8;
+          if (Math.hypot(dx, dz) <= WHISTLE_RANGE && sideOk) {
+            p.heard++;
+            if (p.heard >= p.needed) {
+              p.state = 'running_to_head';
+              p.mesh.zzz.material.color.setHex(0x22c55e);
+              walked++;
+            } else {
+              p.mesh.zzz.material.color.setHex(0xf59e0b);
+              p.mesh.pHead.rotation.x = 0.4;
+              faked++;
+            }
           }
         });
-        if (newlyWoken > 0) {
-          document.getElementById('woken-count').textContent = wokenCount;
-          showToast((dir < 0 ? '左側' : '右側') + '鳴笛成功！喚醒 ' + newlyWoken + ' 位旅客');
-        }
+        if (walked > 0) showToast(`${dir < 0 ? '左' : '右'}大笛：${walked} 位旅客往第 1 節車頭跑`);
+        else if (faked > 0) showToast('旅客翻身裝睡，需再吹一聲大笛！');
+        updateHud();
       }
 
-      function bindHoldBtn(el, onDown, onUp) {
-        const down = e => { e.preventDefault(); e.stopPropagation(); el.classList.add('active'); onDown(); };
-        const up = e => { e.preventDefault(); e.stopPropagation(); el.classList.remove('active'); onUp(); };
-        el.addEventListener('touchstart', down, { passive: false });
-        el.addEventListener('touchend', up, { passive: false });
-        el.addEventListener('touchcancel', up, { passive: false });
-        el.addEventListener('mousedown', down);
-        el.addEventListener('mouseup', up);
-        el.addEventListener('mouseleave', up);
+      function bindBtn(el, onDown, onUp) {
+        const d = e => { e.preventDefault(); e.stopPropagation(); el.classList.add('active'); onDown(); };
+        const u = e => { e.preventDefault(); e.stopPropagation(); el.classList.remove('active'); onUp(); };
+        el.addEventListener('touchstart', d, { passive: false }); el.addEventListener('touchend', u, { passive: false });
+        el.addEventListener('touchcancel', u, { passive: false });
+        el.addEventListener('mousedown', d); el.addEventListener('mouseup', u); el.addEventListener('mouseleave', u);
       }
+      document.querySelectorAll('.dpad-btn').forEach(b => bindBtn(b, () => padDirs[b.dataset.dir] = true, () => padDirs[b.dataset.dir] = false));
+      bindBtn(document.getElementById('btn-left-whistle'), () => triggerWhistle(-1), () => {});
+      bindBtn(document.getElementById('btn-right-whistle'), () => triggerWhistle(1), () => {});
 
-      document.querySelectorAll('.dpad-btn').forEach(btn => {
-        const dir = btn.dataset.dir;
-        bindHoldBtn(btn, () => { padDirs[dir] = true; }, () => { padDirs[dir] = false; });
-      });
-
-      bindHoldBtn(document.getElementById('btn-whistle-left'), () => triggerWhistle(-1), () => {});
-      bindHoldBtn(document.getElementById('btn-whistle-right'), () => triggerWhistle(1), () => {});
-
-      const keys = {};
       window.addEventListener('keydown', e => {
         keys[e.code] = true;
         if (e.code === 'KeyQ') { e.preventDefault(); triggerWhistle(-1); }
         if (e.code === 'KeyE' || e.code === 'Space') { e.preventDefault(); triggerWhistle(1); }
       });
-      window.addEventListener('keyup', e => { keys[e.code] = false; });
+      window.addEventListener('keyup', e => keys[e.code] = false);
 
       document.getElementById('start-btn').addEventListener('click', () => {
         unlockAudio();
-        wokenCount = 0; whistleCount = 0;
-        document.getElementById('woken-count').textContent = '0';
-        document.getElementById('whistle-count').textContent = '0';
+        whistleCount = 0; elapsedGameTime = 0; softWhistleTimer = 0;
+        violationCount = 0; violationCooldown = 0;
+        setLightingMode(false);
+        resetDoorsState();
         player.position.set(0, 0, TOTAL_LENGTH - 3.0);
-        spawnPassengers();
-        gameActive = true;
+        document.getElementById('audit-box').style.display = 'none';
+        document.getElementById('replay-box').style.display = 'none';
+        spawnPassengers(); gameActive = true;
         document.getElementById('overlay').style.display = 'none';
       });
 
-      function finishGame() {
+      function finishRun() {
         gameActive = false;
-        const missed = totalPassengers - wokenCount;
-        const overlay = document.getElementById('overlay');
-        overlay.querySelector('h1').textContent = missed === 0 ? '🎉 完美清車！零遺漏！' : '巡邏任務結束';
-        overlay.querySelector('p').innerHTML =
-          `本班次共有 <b>${totalPassengers}</b> 位滯留旅客。<br/>` +
-          `你成功喚醒了 <b>${wokenCount}</b> 位，遺漏了 <b>${missed}</b> 位。<br/>` +
-          `總共使用鳴笛：<b>${whistleCount}</b> 次。`;
-        overlay.querySelector('button').textContent = '再巡一班車';
-        overlay.style.display = 'flex';
+        const missed = passengers.filter(p => p.state !== 'exited');
+        const auditBox = document.getElementById('audit-box');
+        auditBox.style.display = 'block';
+        if (violationCount > 0) {
+          auditBox.innerHTML =
+            `⚠️ <b>規定違規提醒（共 ${violationCount} 次）：</b>車門尚未全部關閉前即往前移動！<br/>` +
+            `<b>改進要求：</b>請務必等待照明降至 33% 並再等 2 秒確認全車門關閉後，再開始往前清車。`;
+        } else {
+          auditBox.style.background = 'rgba(20, 83, 45, 0.45)';
+          auditBox.style.borderColor = '#22c55e';
+          auditBox.style.color = '#bbf7d0';
+          auditBox.innerHTML = '✅ <b>合規紀錄：</b>全程於車門關閉後才往前移動，無違規。';
+        }
+
+        const box = document.getElementById('replay-box'); box.style.display = 'block';
+        box.innerHTML = missed.length === 0
+          ? '<div style="color:#86efac;">✅ 零遺漏！六節車廂旅客皆已前往第 1 節駕駛室門離開。</div>'
+          : '<b>漏網之魚回放：</b>' + missed.map(m =>
+              `<div class="replay-item">第 ${m.carNo} 節・${m.side < 0 ? '左側' : '右側'}「${m.area}」（${m.state === 'sleeping' ? '未喚醒' : '尚未抵達車頭'}）</div>`
+            ).join('');
+        document.querySelector('#overlay h1').textContent = (missed.length === 0 && violationCount === 0) ? '🎉 清車演練滿分' : '巡邏結算與覆盤';
+        document.querySelector('#overlay p').innerHTML = `本班次共 <b>${passengers.length}</b> 人，抵達車頭離開 <b>${passengers.length - missed.length}</b> 人，大笛 <b>${whistleCount}</b> 次。`;
+        document.getElementById('start-btn').textContent = '再演練一班';
+        document.getElementById('overlay').style.display = 'flex';
       }
 
       const clock = new THREE.Clock();
       function animate() {
         requestAnimationFrame(animate);
         const dt = Math.min(clock.getDelta(), 0.05);
-        let isMoving = false;
+        let moved = false;
 
         if (gameActive) {
-          const speed = 6.2 * dt;
-          if (keys['KeyW'] || keys['ArrowUp'] || padDirs.up)       { player.position.z -= speed; isMoving = true; }
-          if (keys['KeyS'] || keys['ArrowDown'] || padDirs.down)   { player.position.z += speed; isMoving = true; }
-          if (keys['KeyA'] || keys['ArrowLeft'] || padDirs.left)   { player.position.x -= speed * 0.75; isMoving = true; }
-          if (keys['KeyD'] || keys['ArrowRight'] || padDirs.right) { player.position.x += speed * 0.75; isMoving = true; }
+          elapsedGameTime += dt;
+          if (!dimApplied && elapsedGameTime >= 3.0) {
+            setLightingMode(true);
+            showToast('司機已接收清車指令：照明 33%，2 秒後全車門關閉');
+          }
+          if (!doorsClosed && elapsedGameTime >= 5.0) {
+            doorsClosed = true;
+            document.getElementById('hud-door').textContent = '全關';
+            showToast('全車門已關閉，可開始往前清車');
+          }
+
+          // 左側車門平滑關閉動畫
+          if (doorsClosed) {
+            leftDoorPanels.forEach(panel => {
+              panel.mesh.position.z += (panel.closedZ - panel.mesh.position.z) * Math.min(1, dt * 8);
+            });
+          }
+
+          if (violationCooldown > 0) violationCooldown -= dt;
+          const sp = 6.2 * dt;
+          const wantForward = keys['KeyW'] || keys['ArrowUp'] || padDirs.up;
+
+          if (wantForward && !doorsClosed) {
+            if (violationCooldown <= 0) {
+              violationCount++;
+              violationCooldown = 1.1;
+              updateHud();
+              showToast('違規！車門尚未全部關閉，不可往前移動', true);
+            }
+          } else if (wantForward) {
+            player.position.z -= sp; moved = true;
+          }
+
+          if (keys['KeyS'] || keys['ArrowDown'] || padDirs.down) { player.position.z += sp; moved = true; }
+          if (keys['KeyA'] || keys['ArrowLeft'] || padDirs.left) { player.position.x -= sp * 0.75; moved = true; }
+          if (keys['KeyD'] || keys['ArrowRight'] || padDirs.right) { player.position.x += sp * 0.75; moved = true; }
 
           player.position.x = Math.max(-1.35, Math.min(1.35, player.position.x));
           player.position.z = Math.max(1.2, Math.min(TOTAL_LENGTH - 1.2, player.position.z));
-
-          const currentCar = Math.min(CAR_COUNT, Math.max(1, Math.floor(player.position.z / CAR_LENGTH) + 1));
-          document.getElementById('car-num').textContent = '第 ' + currentCar + ' 節';
-          if (player.position.z <= 1.6) finishGame();
+          updateHud();
+          if (player.position.z <= 1.8) finishRun();
         }
 
-        if (isMoving) {
+        if (moved && gameActive) {
           walkCycle += dt * 11;
           leftLeg.rotation.x = Math.sin(walkCycle) * 0.45;
           rightLeg.rotation.x = -Math.sin(walkCycle) * 0.45;
           leftArm.rotation.x = -Math.sin(walkCycle) * 0.35;
+
+          softWhistleTimer -= dt;
+          if (softWhistleTimer <= 0) {
+            playSoftWhistle();
+            softWhistleTimer = 0.55;
+          }
         } else {
-          leftLeg.rotation.x = 0; rightLeg.rotation.x = 0; leftArm.rotation.x = 0;
+          leftLeg.rotation.x = rightLeg.rotation.x = leftArm.rotation.x = 0;
+          softWhistleTimer = 0;
         }
 
         if (whistleCooldown > 0) whistleCooldown -= dt;
         if (batonSwingTimer > 0) {
           batonSwingTimer -= dt;
-          const swing = Math.sin((batonSwingTimer / 0.32) * Math.PI);
-          batonPivot.rotation.x = 1.15 * swing;
-          // 修正：左鳴笛 (-1) 往左揮、右鳴笛 (+1) 往右揮，與鳴笛方向一致
-          batonPivot.rotation.z = batonSwingDir * 0.95 * swing;
+          const s = Math.sin((batonSwingTimer / 0.32) * Math.PI);
+          batonPivot.rotation.x = 1.15 * s;
+          batonPivot.rotation.z = batonSwingDir * 0.95 * s;
         } else {
-          batonPivot.rotation.x = isMoving ? Math.sin(walkCycle) * 0.2 : 0;
+          batonPivot.rotation.x = moved ? Math.sin(walkCycle) * 0.2 : 0;
           batonPivot.rotation.z = 0;
           batonMat.emissive.setHex(0x7f1d1d);
           batonMat.emissiveIntensity = 0.7;
@@ -740,11 +706,21 @@
           ringMat.opacity = Math.max(0, ringMat.opacity - dt * 2.2);
         }
 
+        // 被叫醒的旅客統一往第 1 節車頭跑，抵達後消失
         passengers.forEach(p => {
-          if (p.woken) {
-            p.leaveTimer += dt;
-            p.group.position.y = 0.25 + Math.abs(Math.sin(p.leaveTimer * 8)) * 0.08;
-            if (p.leaveTimer > 1.2) p.group.visible = false;
+          if (p.state === 'running_to_head') {
+            p.t += dt;
+            p.mesh.g.position.x += (0 - p.mesh.g.position.x) * Math.min(1, dt * 3.0);
+            p.mesh.g.position.z -= 7.8 * dt;
+            p.mesh.lLeg.rotation.x = Math.sin(p.t * 15) * 0.6;
+            p.mesh.rLeg.rotation.x = -Math.sin(p.t * 15) * 0.6;
+            p.mesh.lArm.rotation.x = -Math.sin(p.t * 15) * 0.55;
+            p.mesh.rArm.rotation.x = Math.sin(p.t * 15) * 0.55;
+            if (p.mesh.g.position.z <= HEAD_Z) {
+              p.state = 'exited';
+              p.mesh.g.visible = false;
+              updateHud();
+            }
           }
         });
 
